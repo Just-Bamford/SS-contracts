@@ -51,6 +51,9 @@ jobs:
       - name: Verify rust-toolchain.toml matches workflows/scripts/docs
         run: bash scripts/check-toolchain-sync.sh
 
+      - name: Check every contract crate is a workspace member or excluded
+        run: python3 scripts/check_workspace_members.py
+
       - name: Check storage keys and generated storage reference
         run: python3 scripts/check_storage_keys.py
 
