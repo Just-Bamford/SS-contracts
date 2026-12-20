@@ -41,7 +41,6 @@ move it from `exclude` to `members`, fix what fails, and update this table.
 | `pool-rebalance` | excluded | Not yet built, linted or tested with the workspace toolchain. |
 | `portfolio-snapshot` | excluded | Not yet built, linted or tested with the workspace toolchain. |
 | `price-cap` | excluded | Not yet built, linted or tested with the workspace toolchain. |
-| `referral` | excluded | Not yet built, linted or tested with the workspace toolchain. |
 | `referral-tier-upgrade` | excluded | Not yet built, linted or tested with the workspace toolchain. |
 | `reputation` | excluded | Not yet built, linted or tested with the workspace toolchain. |
 | `secondary-fee` | excluded | Not yet built, linted or tested with the workspace toolchain. |

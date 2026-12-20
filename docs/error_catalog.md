@@ -508,6 +508,7 @@ Resolution guidance for the core contracts is in [error_resolution.md](error_res
 | 78 | `InvalidCursor` | The receipt cursor is beyond the number of receipts recorded. |
 | 79 | `ReceiptLimitReached` | The invoice has reached its retained receipt-history limit. |
 | 80 | `SettlementProposalExpired` | Pending settlement proposal has expired. |
+| 81 | `InstallmentNotFound` | No installment milestone exists at the requested schedule position. |
 
 ## invoice-extension (`Error`)
 
@@ -639,6 +640,20 @@ Resolution guidance for the core contracts is in [error_resolution.md](error_res
 | 11 | `EvidenceNotExpired` |  |
 | 12 | `EvidenceAlreadyReported` |  |
 | 13 | `InvalidEvidenceHash` |  |
+
+## invoice-nav-oracle (`Error`)
+
+| Code | Variant | Description |
+| ---: | --- | --- |
+| 1 | `AlreadyInitialized` |  |
+| 2 | `NotInitialized` |  |
+| 3 | `InvalidTerms` |  |
+| 4 | `InvoiceNotFound` |  |
+| 5 | `NavNotRecorded` |  |
+| 6 | `Overflow` |  |
+| 7 | `SnapshotInputsNotFound` | No snapshot inputs have been recorded for the invoice. |
+| 8 | `InvalidSnapshotInputs` | Snapshot inputs failed validation (non-positive supply or NAV, negative reserve). |
+| 9 | `NavNotVerified` | No verification has been recorded for the invoice yet. |
 
 ## invoice-performance-alert (`Error`)
 
@@ -802,6 +817,15 @@ Resolution guidance for the core contracts is in [error_resolution.md](error_res
 | 6 | `TierLimitExceeded` |  |
 | 7 | `InvoiceExists` |  |
 | 8 | `InvalidAmount` |  |
+
+## kyc-attestation (`Error`)
+
+| Code | Variant | Description |
+| ---: | --- | --- |
+| 1 | `AlreadyInitialized` |  |
+| 2 | `NotInitialized` |  |
+| 3 | `InvalidExpiry` |  |
+| 4 | `NotAttested` |  |
 
 ## kyc-whitelist (`Error`)
 
@@ -1059,17 +1083,9 @@ Resolution guidance for the core contracts is in [error_resolution.md](error_res
 
 | Code | Variant | Description |
 | ---: | --- | --- |
-| 1 | `AlreadyInit` | Contract has already been initialized. |
-| 2 | `NotInit` | Contract has not been initialized. |
-| 3 | `Unauthorized` | Caller is not authorized (e.g. not admin or not the bound escrow). |
-| 4 | `AlreadyReferred` | Referee already has a referrer registered. |
-| 5 | `SelfReferral` | Referee and referrer are the same address. |
-| 6 | `NoReferrer` | No referrer found for the given referee. |
-| 7 | `NothingToClaim` | No pending rewards to claim. |
-| 8 | `InsufficientBalance` | Insufficient contract balance to pay out rewards. |
-| 9 | `Overflow` | Arithmetic overflow. |
-| 10 | `InvalidFeeBps` | Fee basis points exceed 10000 (100%). |
-| 11 | `InvalidAmount` | Amount is zero or negative. |
+| 1 | `AlreadyInitialized` |  |
+| 2 | `NotInitialized` |  |
+| 3 | `InvalidConfig` |  |
 
 ## referral-tier-upgrade (`Error`)
 
@@ -1270,6 +1286,8 @@ Resolution guidance for the core contracts is in [error_resolution.md](error_res
 | 10 | `SourceCapExceeded` | Fee receipt would exceed the source's configured cap. |
 | 11 | `InvalidCap` | Configured source cap must be strictly positive. |
 | 12 | `AllocationCooldownActive` | A previous allocation is still within the configured cooldown. |
+| 13 | `DailyAllocationLimitExceeded` | The allocation would exceed the configured per-ledger-day limit. |
+| 14 | `InvalidDailyLimit` | A configured daily allocation limit must be strictly positive. |
 
 ## twap-oracle (`Error`)
 
@@ -1281,6 +1299,7 @@ Resolution guidance for the core contracts is in [error_resolution.md](error_res
 | 4 | `InvalidWindow` |  |
 | 5 | `InsufficientObservations` |  |
 | 6 | `Overflow` |  |
+| 7 | `StaleData` | The newest observation is older than the requested window. |
 
 ## underwriter-staking (`Error`)
 
@@ -1366,6 +1385,7 @@ Resolution guidance for the core contracts is in [error_resolution.md](error_res
 | 3 | `Unauthorized` |  |
 | 4 | `InvalidPosition` |  |
 | 5 | `ArithmeticOverflow` |  |
+| 6 | `PositionLocked` | Terms of a position with recognized yield cannot be changed. |
 
 ## yield-booster (`Error`)
 

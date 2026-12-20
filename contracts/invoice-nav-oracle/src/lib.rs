@@ -27,6 +27,9 @@ const MAX_TIME_DISCOUNT_BPS: u64 = 5_000;
 const MAX_CREDIT_DISCOUNT_BPS: u32 = 5_000;
 /// A NAV older than this many seconds is stale.
 pub const STALE_AFTER_SECONDS: u64 = 3_600;
+/// Maximum tolerated deviation between reported and reconstructed NAV per
+/// share, in basis points of the expected value (100 = 1%).
+pub const MAX_NAV_DEVIATION_BPS: i128 = 100;
 
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -35,6 +38,11 @@ pub enum DataKey {
     Operator,
     Terms(BytesN<32>),
     Nav(BytesN<32>),
+    /// Latest oracle inputs used for NAV snapshot verification (#817):
+    /// outstanding supply, reserve and the reported NAV per share.
+    SnapshotInputs(BytesN<32>),
+    /// Most recent NAV snapshot verification outcome for an invoice.
+    Verification(BytesN<32>),
 }
 
 /// Inputs to the NAV formula for one invoice.
@@ -71,6 +79,43 @@ pub struct NavInfo {
     pub stale: bool,
 }
 
+/// Oracle inputs recorded for NAV snapshot verification (#817).
+///
+/// `recorded_at` is always set by the contract to the ledger timestamp at
+/// which the inputs were submitted, so callers cannot fake freshness.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct NavSnapshotInputs {
+    /// Total outstanding supply of invoice fractions.
+    pub outstanding_supply: i128,
+    /// Reserve amount held back from distributable assets.
+    pub reserve: i128,
+    /// NAV per share reported by the snapshot being verified.
+    pub nav_per_share: i128,
+    /// Ledger timestamp at which the inputs were recorded.
+    pub recorded_at: u64,
+}
+
+/// Outcome of `verify_nav_snapshot`, persisted for the verification view.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct NavVerification {
+    /// Whether the reported NAV per share matched the supply/reserve
+    /// reconstruction within the bounded precision.
+    pub verified: bool,
+    /// Machine-readable rejection reason when `verified` is false.
+    pub reason: Symbol,
+    /// NAV per share reported by the snapshot inputs.
+    pub reported_nav_per_share: i128,
+    /// NAV per share reconstructed from terms, supply and reserve.
+    pub expected_nav_per_share: i128,
+    /// Absolute deviation between reported and expected, in basis points
+    /// of the expected value.
+    pub deviation_bps: i128,
+    /// Ledger timestamp at which the verification ran.
+    pub checked_at: u64,
+}
+
 #[contracterror]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[repr(u32)]
@@ -81,6 +126,13 @@ pub enum Error {
     InvoiceNotFound = 4,
     NavNotRecorded = 5,
     Overflow = 6,
+    /// No snapshot inputs have been recorded for the invoice.
+    SnapshotInputsNotFound = 7,
+    /// Snapshot inputs failed validation (non-positive supply or NAV,
+    /// negative reserve).
+    InvalidSnapshotInputs = 8,
+    /// No verification has been recorded for the invoice yet.
+    NavNotVerified = 9,
 }
 
 #[contract]
@@ -198,6 +250,148 @@ impl InvoiceNavOracle {
             age_seconds,
             stale: age_seconds > STALE_AFTER_SECONDS,
         })
+    }
+
+    /// Operator-only: record the oracle inputs a NAV snapshot is verified
+    /// against — outstanding supply, reserve and the reported NAV per share.
+    /// `recorded_at` is set to the current ledger timestamp by the contract.
+    pub fn set_snapshot_inputs(
+        env: Env,
+        invoice_id: BytesN<32>,
+        outstanding_supply: i128,
+        reserve: i128,
+        nav_per_share: i128,
+    ) -> Result<(), Error> {
+        let operator: Address = env
+            .storage()
+            .instance()
+            .get(&DataKey::Operator)
+            .ok_or(Error::NotInitialized)?;
+        operator.require_auth();
+        if outstanding_supply <= 0 || reserve < 0 || nav_per_share <= 0 {
+            return Err(Error::InvalidSnapshotInputs);
+        }
+        env.storage().persistent().set(
+            &DataKey::SnapshotInputs(invoice_id),
+            &NavSnapshotInputs {
+                outstanding_supply,
+                reserve,
+                nav_per_share,
+                recorded_at: env.ledger().timestamp(),
+            },
+        );
+        Ok(())
+    }
+
+    /// The recorded snapshot inputs for an invoice, if any.
+    pub fn get_snapshot_inputs(
+        env: Env,
+        invoice_id: BytesN<32>,
+    ) -> Result<NavSnapshotInputs, Error> {
+        load(
+            &env,
+            &DataKey::SnapshotInputs(invoice_id),
+            Error::SnapshotInputsNotFound,
+        )
+    }
+
+    /// Verify a recorded NAV snapshot against outstanding supply and reserve
+    /// (#817).
+    ///
+    /// The expected NAV per share is reconstructed from the invoice terms and
+    /// the oracle's own NAV formula:
+    ///
+    /// ```text
+    /// expected = (nav_per_fraction * outstanding_supply - reserve)
+    ///            / outstanding_supply
+    /// ```
+    ///
+    /// The reported `nav_per_share` must match within
+    /// `MAX_NAV_DEVIATION_BPS` (100 bps). Stale inputs (older than one hour)
+    /// and missing terms or inputs are rejected: the outcome is persisted and
+    /// `nav_snapshot_verified` / `nav_snapshot_rejected` is emitted either way.
+    pub fn verify_nav_snapshot(env: Env, invoice_id: BytesN<32>) -> Result<NavVerification, Error> {
+        let terms: InvoiceTerms = load(
+            &env,
+            &DataKey::Terms(invoice_id.clone()),
+            Error::InvoiceNotFound,
+        )?;
+        let inputs: NavSnapshotInputs = load(
+            &env,
+            &DataKey::SnapshotInputs(invoice_id.clone()),
+            Error::SnapshotInputsNotFound,
+        )?;
+        let computed = compute(&env, &terms)?;
+        let now = env.ledger().timestamp();
+
+        let mut verification = NavVerification {
+            verified: false,
+            reason: Symbol::new(&env, "nav_mismatch"),
+            reported_nav_per_share: inputs.nav_per_share,
+            expected_nav_per_share: 0,
+            deviation_bps: 0,
+            checked_at: now,
+        };
+
+        let age = now.saturating_sub(inputs.recorded_at);
+        if age > STALE_AFTER_SECONDS {
+            verification.reason = Symbol::new(&env, "stale_inputs");
+        } else {
+            // expected = (nav_per_fraction * supply - reserve) / supply
+            let total = computed
+                .nav_per_fraction
+                .checked_mul(inputs.outstanding_supply)
+                .ok_or(Error::Overflow)?;
+            let net = total.checked_sub(inputs.reserve).ok_or(Error::Overflow)?;
+            let expected = net / inputs.outstanding_supply;
+            verification.expected_nav_per_share = expected;
+
+            if expected <= 0 {
+                verification.reason = Symbol::new(&env, "nonpositive_nav");
+            } else {
+                let diff = (inputs.nav_per_share - expected).abs();
+                // deviation in bps of the expected value, bounded precision.
+                let deviation_bps = diff.checked_mul(10_000).ok_or(Error::Overflow)? / expected;
+                verification.deviation_bps = deviation_bps;
+                if deviation_bps <= MAX_NAV_DEVIATION_BPS {
+                    verification.verified = true;
+                    verification.reason = Symbol::new(&env, "verified");
+                }
+            }
+        }
+
+        env.storage()
+            .persistent()
+            .set(&DataKey::Verification(invoice_id.clone()), &verification);
+
+        if verification.verified {
+            env.events().publish(
+                (Symbol::new(&env, "nav_snapshot_verified"), invoice_id),
+                verification.clone(),
+            );
+        } else {
+            env.events().publish(
+                (Symbol::new(&env, "nav_snapshot_rejected"), invoice_id),
+                (
+                    verification.reason.clone(),
+                    verification.reported_nav_per_share,
+                    verification.expected_nav_per_share,
+                ),
+            );
+        }
+        Ok(verification)
+    }
+
+    /// The most recent NAV snapshot verification outcome for an invoice.
+    pub fn get_snapshot_verification(
+        env: Env,
+        invoice_id: BytesN<32>,
+    ) -> Result<NavVerification, Error> {
+        load(
+            &env,
+            &DataKey::Verification(invoice_id),
+            Error::NavNotVerified,
+        )
     }
 }
 

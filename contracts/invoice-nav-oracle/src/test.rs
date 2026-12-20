@@ -1,6 +1,6 @@
 #![cfg(test)]
 
-use soroban_sdk::testutils::{Address as _, Ledger as _};
+use soroban_sdk::testutils::{Address as _, Events as _, Ledger as _};
 use soroban_sdk::{Address, BytesN, Env, Symbol, TryFromVal, Val, Vec};
 
 use crate::{Error, InvoiceNavOracle, InvoiceNavOracleClient, InvoiceTerms, STALE_AFTER_SECONDS};
@@ -174,11 +174,9 @@ fn update_nav_is_operator_only_stores_the_value_and_emits_event() {
 
     assert_eq!(c.client.update_nav(&c.invoice), 1_038);
     assert_eq!(c.env.auths()[0].0, c.operator);
-    let info = c.client.get_nav(&c.invoice);
-    assert_eq!(info.nav_per_fraction, 1_038);
-    assert_eq!(info.age_seconds, 0);
-    assert!(!info.stale);
 
+    // `events().all()` only covers the last invocation, so capture the event
+    // before issuing the `get_nav` view call.
     let (topics, data) = find_event(&c.env, "NAVUpdated").expect("NAVUpdated event");
     assert_eq!(
         BytesN::<32>::try_from_val(&c.env, &topics.get(1).unwrap()).unwrap(),
@@ -188,6 +186,11 @@ fn update_nav_is_operator_only_stores_the_value_and_emits_event() {
         <(i128, u64)>::try_from_val(&c.env, &data).unwrap(),
         (1_038, NOW)
     );
+
+    let info = c.client.get_nav(&c.invoice);
+    assert_eq!(info.nav_per_fraction, 1_038);
+    assert_eq!(info.age_seconds, 0);
+    assert!(!info.stale);
 }
 
 #[test]
@@ -210,4 +213,119 @@ fn the_nav_goes_stale_after_one_hour() {
 
     c.client.update_nav(&c.invoice);
     assert!(!c.client.get_nav(&c.invoice).stale);
+}
+
+#[test]
+fn snapshot_inputs_are_operator_only_and_validated() {
+    let c = setup();
+    // Uninitialized oracle inputs are rejected.
+    assert_eq!(
+        c.client.try_verify_nav_snapshot(&c.invoice),
+        Err(Ok(Error::InvoiceNotFound))
+    );
+    c.client.set_invoice_terms(&c.invoice, &terms());
+    assert_eq!(
+        c.client.try_verify_nav_snapshot(&c.invoice),
+        Err(Ok(Error::SnapshotInputsNotFound))
+    );
+    assert_eq!(
+        c.client.try_get_snapshot_inputs(&c.invoice),
+        Err(Ok(Error::SnapshotInputsNotFound))
+    );
+
+    // Only the operator may record inputs.
+    c.env.mock_auths(&[]);
+    assert!(c
+        .client
+        .try_set_snapshot_inputs(&c.invoice, &1_000, &0, &900)
+        .is_err());
+    c.env.mock_all_auths();
+
+    // Invalid inputs are rejected.
+    assert_eq!(
+        c.client.try_set_snapshot_inputs(&c.invoice, &0, &0, &900),
+        Err(Ok(Error::InvalidSnapshotInputs))
+    );
+    assert_eq!(
+        c.client
+            .try_set_snapshot_inputs(&c.invoice, &1_000, &-1, &900),
+        Err(Ok(Error::InvalidSnapshotInputs))
+    );
+    assert_eq!(
+        c.client.try_set_snapshot_inputs(&c.invoice, &1_000, &0, &0),
+        Err(Ok(Error::InvalidSnapshotInputs))
+    );
+
+    c.client
+        .set_snapshot_inputs(&c.invoice, &1_000, &103_800, &934);
+    assert_eq!(c.env.auths()[0].0, c.operator);
+    let inputs = c.client.get_snapshot_inputs(&c.invoice);
+    assert_eq!(inputs.outstanding_supply, 1_000);
+    assert_eq!(inputs.reserve, 103_800);
+    assert_eq!(inputs.nav_per_share, 934);
+    assert_eq!(inputs.recorded_at, NOW);
+}
+
+#[test]
+fn verify_nav_snapshot_accepts_matching_supply_and_reserve() {
+    let c = setup();
+    c.client.set_invoice_terms(&c.invoice, &terms());
+    // nav_per_fraction is 1_038 at NOW; expected per share is
+    // (1_038 * 1_000 - 103_800) / 1_000 = 934.
+    c.client
+        .set_snapshot_inputs(&c.invoice, &1_000, &103_800, &934);
+
+    let verification = c.client.verify_nav_snapshot(&c.invoice);
+    assert!(verification.verified);
+    assert_eq!(verification.expected_nav_per_share, 934);
+    assert_eq!(verification.deviation_bps, 0);
+
+    // A small deviation within the 100 bps bound still verifies.
+    c.client
+        .set_snapshot_inputs(&c.invoice, &1_000, &103_800, &940);
+    let verification = c.client.verify_nav_snapshot(&c.invoice);
+    assert!(verification.verified);
+    assert!(verification.deviation_bps <= 100);
+
+    // `events().all()` only covers the last invocation, so read the event
+    // before the `get_snapshot_verification` view call.
+    let (topics, _) =
+        find_event(&c.env, "nav_snapshot_verified").expect("nav_snapshot_verified event");
+    assert_eq!(
+        BytesN::<32>::try_from_val(&c.env, &topics.get(1).unwrap()).unwrap(),
+        c.invoice
+    );
+
+    let stored = c.client.get_snapshot_verification(&c.invoice);
+    assert!(stored.verified);
+}
+
+#[test]
+fn verify_nav_snapshot_rejects_mismatch_and_stale_inputs() {
+    let c = setup();
+    c.client.set_invoice_terms(&c.invoice, &terms());
+    c.client
+        .set_snapshot_inputs(&c.invoice, &1_000, &103_800, &2_000);
+
+    let verification = c.client.verify_nav_snapshot(&c.invoice);
+    assert!(!verification.verified);
+    assert_eq!(verification.expected_nav_per_share, 934);
+    assert!(verification.deviation_bps > 100);
+    let (topics, _) =
+        find_event(&c.env, "nav_snapshot_rejected").expect("nav_snapshot_rejected event");
+    assert_eq!(
+        BytesN::<32>::try_from_val(&c.env, &topics.get(1).unwrap()).unwrap(),
+        c.invoice
+    );
+
+    // Inputs older than one hour are rejected as stale.
+    c.env.ledger().set_timestamp(NOW + STALE_AFTER_SECONDS + 1);
+    c.client
+        .set_snapshot_inputs(&c.invoice, &1_000, &103_800, &934);
+    c.env
+        .ledger()
+        .set_timestamp(NOW + 2 * STALE_AFTER_SECONDS + 2);
+    let verification = c.client.verify_nav_snapshot(&c.invoice);
+    assert!(!verification.verified);
+    assert_eq!(verification.reason, Symbol::new(&c.env, "stale_inputs"));
 }

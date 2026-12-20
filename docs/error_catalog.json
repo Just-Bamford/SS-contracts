@@ -1824,6 +1824,11 @@
           "code": 80,
           "doc": "Pending settlement proposal has expired.",
           "name": "SettlementProposalExpired"
+        },
+        {
+          "code": 81,
+          "doc": "No installment milestone exists at the requested schedule position.",
+          "name": "InstallmentNotFound"
         }
       ]
     },
@@ -2290,6 +2295,55 @@
           "code": 13,
           "doc": "",
           "name": "InvalidEvidenceHash"
+        }
+      ]
+    },
+    "invoice-nav-oracle": {
+      "Error": [
+        {
+          "code": 1,
+          "doc": "",
+          "name": "AlreadyInitialized"
+        },
+        {
+          "code": 2,
+          "doc": "",
+          "name": "NotInitialized"
+        },
+        {
+          "code": 3,
+          "doc": "",
+          "name": "InvalidTerms"
+        },
+        {
+          "code": 4,
+          "doc": "",
+          "name": "InvoiceNotFound"
+        },
+        {
+          "code": 5,
+          "doc": "",
+          "name": "NavNotRecorded"
+        },
+        {
+          "code": 6,
+          "doc": "",
+          "name": "Overflow"
+        },
+        {
+          "code": 7,
+          "doc": "No snapshot inputs have been recorded for the invoice.",
+          "name": "SnapshotInputsNotFound"
+        },
+        {
+          "code": 8,
+          "doc": "Snapshot inputs failed validation (non-positive supply or NAV, negative reserve).",
+          "name": "InvalidSnapshotInputs"
+        },
+        {
+          "code": 9,
+          "doc": "No verification has been recorded for the invoice yet.",
+          "name": "NavNotVerified"
         }
       ]
     },
@@ -2895,6 +2949,30 @@
           "code": 8,
           "doc": "",
           "name": "InvalidAmount"
+        }
+      ]
+    },
+    "kyc-attestation": {
+      "Error": [
+        {
+          "code": 1,
+          "doc": "",
+          "name": "AlreadyInitialized"
+        },
+        {
+          "code": 2,
+          "doc": "",
+          "name": "NotInitialized"
+        },
+        {
+          "code": 3,
+          "doc": "",
+          "name": "InvalidExpiry"
+        },
+        {
+          "code": 4,
+          "doc": "",
+          "name": "NotAttested"
         }
       ]
     },
@@ -3805,58 +3883,18 @@
       "Error": [
         {
           "code": 1,
-          "doc": "Contract has already been initialized.",
-          "name": "AlreadyInit"
+          "doc": "",
+          "name": "AlreadyInitialized"
         },
         {
           "code": 2,
-          "doc": "Contract has not been initialized.",
-          "name": "NotInit"
+          "doc": "",
+          "name": "NotInitialized"
         },
         {
           "code": 3,
-          "doc": "Caller is not authorized (e.g. not admin or not the bound escrow).",
-          "name": "Unauthorized"
-        },
-        {
-          "code": 4,
-          "doc": "Referee already has a referrer registered.",
-          "name": "AlreadyReferred"
-        },
-        {
-          "code": 5,
-          "doc": "Referee and referrer are the same address.",
-          "name": "SelfReferral"
-        },
-        {
-          "code": 6,
-          "doc": "No referrer found for the given referee.",
-          "name": "NoReferrer"
-        },
-        {
-          "code": 7,
-          "doc": "No pending rewards to claim.",
-          "name": "NothingToClaim"
-        },
-        {
-          "code": 8,
-          "doc": "Insufficient contract balance to pay out rewards.",
-          "name": "InsufficientBalance"
-        },
-        {
-          "code": 9,
-          "doc": "Arithmetic overflow.",
-          "name": "Overflow"
-        },
-        {
-          "code": 10,
-          "doc": "Fee basis points exceed 10000 (100%).",
-          "name": "InvalidFeeBps"
-        },
-        {
-          "code": 11,
-          "doc": "Amount is zero or negative.",
-          "name": "InvalidAmount"
+          "doc": "",
+          "name": "InvalidConfig"
         }
       ]
     },
@@ -4563,6 +4601,16 @@
           "code": 12,
           "doc": "A previous allocation is still within the configured cooldown.",
           "name": "AllocationCooldownActive"
+        },
+        {
+          "code": 13,
+          "doc": "The allocation would exceed the configured per-ledger-day limit.",
+          "name": "DailyAllocationLimitExceeded"
+        },
+        {
+          "code": 14,
+          "doc": "A configured daily allocation limit must be strictly positive.",
+          "name": "InvalidDailyLimit"
         }
       ]
     },
@@ -4597,6 +4645,11 @@
           "code": 6,
           "doc": "",
           "name": "Overflow"
+        },
+        {
+          "code": 7,
+          "doc": "The newest observation is older than the requested window.",
+          "name": "StaleData"
         }
       ]
     },
@@ -4896,6 +4949,11 @@
           "code": 5,
           "doc": "",
           "name": "ArithmeticOverflow"
+        },
+        {
+          "code": 6,
+          "doc": "Terms of a position with recognized yield cannot be changed.",
+          "name": "PositionLocked"
         }
       ]
     },
