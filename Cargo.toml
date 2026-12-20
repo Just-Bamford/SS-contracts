@@ -70,6 +70,7 @@ members = [
     "contracts/timelock",
     "contracts/ipfs_registry",
     "contracts/common",
+    "contracts/kyc-attestation",
     "contracts/invoice-nav-oracle",
 ]
 
