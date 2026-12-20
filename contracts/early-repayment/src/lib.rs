@@ -235,3 +235,6 @@ soroban_sdk::contractmeta!(
     key = "source",
     val = "https://github.com/StellarState/SS-contracts"
 );
+
+#[cfg(test)]
+mod test;
