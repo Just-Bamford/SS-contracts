@@ -81,6 +81,9 @@ jobs:
         with:
           key: soroban-contracts-${{ matrix.toolchain }}
 
+      - name: Validate the developer environment script
+        run: bash scripts/check-dev-env.sh --skip-cli
+
       - name: Check code formatting
         run: cargo fmt --all -- --check
 
