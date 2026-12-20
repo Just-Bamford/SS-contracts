@@ -134,6 +134,7 @@ fn test_bulk_created_event_emitted() {
 }
 
 #[test]
+
 fn test_records_survive_past_default_ttl() {
     let env = Env::default();
     let c = setup(&env, 100);
