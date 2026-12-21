@@ -28,7 +28,7 @@ TTL policy: extends TTLs (`extend_ttl`).
 
 ## accreditation-renewal
 
-TTL policy: does not extend TTLs.
+TTL policy: extends TTLs (`extend_ttl`).
 
 | Key | Payload | Tier |
 | --- | --- | --- |
@@ -64,7 +64,7 @@ TTL policy: extends TTLs (`extend_ttl`).
 
 ## auto-invest
 
-TTL policy: does not extend TTLs.
+TTL policy: extends TTLs (`extend_ttl`).
 
 | Key | Payload | Tier |
 | --- | --- | --- |
@@ -86,7 +86,7 @@ TTL policy: does not extend TTLs.
 
 ## bulk-listing
 
-TTL policy: does not extend TTLs.
+TTL policy: extends TTLs (`extend_ttl`).
 
 | Key | Payload | Tier |
 | --- | --- | --- |
@@ -100,7 +100,7 @@ TTL policy: does not extend TTLs.
 
 ## categorisation-registry
 
-TTL policy: does not extend TTLs.
+TTL policy: extends TTLs (`extend_ttl`).
 
 | Key | Payload | Tier |
 | --- | --- | --- |
@@ -318,7 +318,7 @@ TTL policy: does not extend TTLs.
 
 ## investment-limit
 
-TTL policy: does not extend TTLs.
+TTL policy: extends TTLs (`extend_ttl`).
 
 | Key | Payload | Tier |
 | --- | --- | --- |
@@ -353,7 +353,7 @@ TTL policy: extends TTLs (`extend_ttl`).
 
 ## investor-scoring
 
-TTL policy: does not extend TTLs.
+TTL policy: extends TTLs (`extend_ttl`).
 
 | Key | Payload | Tier |
 | --- | --- | --- |
@@ -470,6 +470,8 @@ TTL policy: extends TTLs (`extend_ttl`).
 | `RepaymentReserve` | `(soroban_sdk::Address)` | persistent |
 | `AllocStrat` | `(soroban_sdk::BytesN<32>)` | persistent |
 | `FundAlloc` | `(soroban_sdk::BytesN<32>, soroban_sdk::Address)` | persistent |
+| `InstallmentPenaltyPolicy` | - | instance |
+| `PenaltyAccrual` | `(soroban_sdk::Symbol, u32)` | - |
 
 ## invoice-extension
 
@@ -485,13 +487,13 @@ TTL policy: does not extend TTLs.
 
 ## invoice-greylisting
 
-TTL policy: does not extend TTLs.
+TTL policy: extends TTLs (`extend_ttl`).
 
 | Key | Payload | Tier |
 | --- | --- | --- |
 | `Admin` | - | instance |
 | `Greylist` | `(BytesN<32>)` | persistent |
-| `HolderBalance` | `(BytesN<32>, Address)` | persistent |
+| `HolderBalance` | `(BytesN<32>, Address)` | - |
 
 ## invoice-hardship-extension
 
@@ -556,7 +558,7 @@ TTL policy: extends TTLs (`extend_ttl`).
 
 ## invoice-milestone
 
-TTL policy: does not extend TTLs.
+TTL policy: extends TTLs (`extend_ttl`).
 
 | Key | Payload | Tier |
 | --- | --- | --- |
@@ -565,6 +567,19 @@ TTL policy: does not extend TTLs.
 | `Milestones` | `(BytesN<32>)` | persistent |
 | `Issuer` | `(BytesN<32>)` | persistent |
 | `ExpiryReported` | `(BytesN<32>, u32)` | persistent |
+
+## invoice-nav-oracle
+
+TTL policy: does not extend TTLs.
+
+| Key | Payload | Tier |
+| --- | --- | --- |
+| `Admin` | - | instance |
+| `Operator` | - | instance |
+| `Terms` | `(BytesN<32>)` | instance, persistent |
+| `Nav` | `(BytesN<32>)` | persistent |
+| `SnapshotInputs` | `(BytesN<32>)` | persistent |
+| `Verification` | `(BytesN<32>)` | persistent |
 
 ## invoice-performance-alert
 
@@ -579,7 +594,7 @@ TTL policy: does not extend TTLs.
 
 ## invoice-pool
 
-TTL policy: does not extend TTLs.
+TTL policy: extends TTLs (`extend_ttl`).
 
 | Key | Payload | Tier |
 | --- | --- | --- |
@@ -676,7 +691,7 @@ TTL policy: extends TTLs (`extend_ttl`).
 
 ## invoice-tranche
 
-TTL policy: does not extend TTLs.
+TTL policy: extends TTLs (`extend_ttl`).
 
 | Key | Payload | Tier |
 | --- | --- | --- |
@@ -708,6 +723,15 @@ TTL policy: extends TTLs (`extend_ttl`).
 | `History` | `(Address)` | instance, persistent |
 | `Invoice` | `(BytesN<32>)` | - |
 
+## kyc-attestation
+
+TTL policy: does not extend TTLs.
+
+| Key | Payload | Tier |
+| --- | --- | --- |
+| `Oracle` | - | instance |
+| `Attestation` | `(Address)` | persistent |
+
 ## kyc-tiers
 
 TTL policy: does not extend TTLs.
@@ -719,7 +743,7 @@ TTL policy: does not extend TTLs.
 
 ## kyc-whitelist
 
-TTL policy: does not extend TTLs.
+TTL policy: extends TTLs (`extend_ttl`).
 
 | Key | Payload | Tier |
 | --- | --- | --- |
@@ -737,6 +761,9 @@ TTL policy: does not extend TTLs.
 | `Escrow` | - | instance |
 | `Thresholds` | - | instance |
 | `Volume` | `(Address)` | persistent |
+| `DecayConfig` | - | instance |
+| `LastActivity` | `(Address)` | persistent |
+| `AnnouncedTier` | `(Address)` | persistent |
 
 ## multisig-admin
 
@@ -785,7 +812,7 @@ TTL policy: extends TTLs (`extend_ttl`).
 
 ## order-book
 
-TTL policy: does not extend TTLs.
+TTL policy: extends TTLs (`extend_ttl`).
 
 | Key | Payload | Tier |
 | --- | --- | --- |
@@ -830,6 +857,7 @@ TTL policy: extends TTLs (`extend_ttl`).
 | `RoleGrant` | `(soroban_sdk::Symbol, soroban_sdk::Address)` | instance |
 | `FeePromotion` | - | instance |
 | `PayoutRec` | `(soroban_sdk::BytesN<32>)` | persistent |
+| `TokenReserved` | `(soroban_sdk::Address)` | persistent |
 
 ## platform-pause
 
@@ -925,6 +953,11 @@ TTL policy: does not extend TTLs.
 
 | Key | Payload | Tier |
 | --- | --- | --- |
+| `Admin` | - | instance |
+| `CooldownLedgers` | - | instance |
+| `RewardCap` | - | instance |
+| `RewardedPair` | `(Address, BytesN<32>)` | persistent |
+| `LastRewardLedger` | `(Address)` | persistent |
 | `Referrer` | `(Address)` | persistent |
 | `FirstInvestment` | `(Address), // wallet -> bool (has made first investment)` | persistent |
 | `Stats` | `(Address)` | persistent |
@@ -1097,6 +1130,12 @@ TTL policy: extends TTLs (`extend_ttl`).
 | `ApprovedSource` | `(Address)` | persistent |
 | `SourceCap` | `(Address)` | persistent |
 | `SourceDailyTotal` | `(Address, u64)` | persistent |
+| `DailyAllocationLimit` | - | instance |
+| `DailyAllocationTotal` | `(u64)` | persistent |
+| `DailyLimitNotifiedDay` | - | instance |
+| `BalanceRevision` | - | instance |
+| `ReceiptCount` | - | instance |
+| `AllocationReceipt` | `(u32)` | instance |
 
 ## twap-oracle
 

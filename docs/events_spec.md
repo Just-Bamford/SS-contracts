@@ -8,7 +8,7 @@ Hand-written payload descriptions for the core contracts are in [events_guide.md
 Field types are shown when they can be read from the emitting function's
 signature; otherwise only the expression is listed.
 
-341 events across 99 contracts.
+353 events across 101 contracts.
 
 ## Topic collisions
 
@@ -346,6 +346,7 @@ Topic names used with different payloads:
 | `paused_updated` | `paused_updated` | - | old_paused: bool, new_paused: bool |
 | `payment_receipt_created` | `payment_receipt_created` | invoice_id.clone(): Symbol | payer.clone(): Address, amount: i128, ledger_timestamp: u64, sequence: u32 |
 | `payment_settled` | `payment_settled` | - | inv_id: Symbol, amount: i128, platform_fee: i128, investor_amount: i128 |
+| `penalty_accrued` | `penalty_accrued` | - | inv_id: Symbol, installment_index: u32, from_interval: u32, to_interval, amount: i128, ledger: u32 |
 | `penalty_interest_charged` | `penalty_interest_charged` | - | inv_id: Symbol, penalty_amount: i128, total_fee |
 | `platform_fee_updated` | `platform_fee_updated` | - | old_fee_bps: u32, new_fee_bps: u32 |
 | `position_transferred` | `position_transferred` | from.clone(): Address, to.clone(), invoice_id.clone(): BytesN<32> | position_amount: i128, price: i128 |
@@ -422,6 +423,14 @@ Topic names used with different payloads:
 | `TrancheDisbursed` | `tranche_disbursed` | invoice_id.clone(): BytesN<32> | milestone_index, amount: i128 |
 | `evidence_expired` | `evidence_expired` | invoice_id.clone(): BytesN<32> | milestone_index |
 | `evidence_renewed` | `evidence_renewed` | invoice_id.clone(): BytesN<32> | milestone_index, evidence_hash.clone(): BytesN<32>, expiry_ledger: u32 |
+
+## invoice-nav-oracle
+
+| Topic | Emitted by | Extra topics | Data |
+| --- | --- | --- | --- |
+| `NAVUpdated` | `update_nav` | invoice_id: BytesN<32> | computed.nav_per_fraction, now |
+| `nav_snapshot_rejected` | `verify_nav_snapshot` | invoice_id: BytesN<32> | verification.reason.clone(), verification.reported_nav_per_share, verification.expected_nav_per_share |
+| `nav_snapshot_verified` | `verify_nav_snapshot` | invoice_id: BytesN<32> | verification.clone() |
 
 ## invoice-performance-alert
 
@@ -524,6 +533,13 @@ Topic names used with different payloads:
 | --- | --- | --- | --- |
 | `tier_changed` | `record_outcome` | issuer: Address | data |
 
+## kyc-attestation
+
+| Topic | Emitted by | Extra topics | Data |
+| --- | --- | --- | --- |
+| `AttestationRevoked` | `revoke` | wallet: Address | env.ledger().sequence() |
+| `WalletAttested` | `attest` | wallet: Address | credential_hash: BytesN<32>, expiry_ledger: u32 |
+
 ## kyc-tiers
 
 | Topic | Emitted by | Extra topics | Data |
@@ -542,6 +558,8 @@ Topic names used with different payloads:
 | --- | --- | --- | --- |
 | `LoyaltyThresholdsUpdated` | `loyalty_thresholds_updated` | - | silver: i128, gold: i128, platinum: i128 |
 | `LoyaltyTierUpgraded` | `loyalty_tier_upgraded` | wallet.clone(): Address | old_tier as u32, new_tier as u32, cumulative_volume: i128 |
+| `loyalty_activity_recorded` | `loyalty_activity_recorded` | wallet.clone(): Address | ledger: u32 |
+| `loyalty_tier_decayed` | `loyalty_tier_decayed` | wallet.clone(): Address | from as u32, to as u32, ledger: u32 |
 
 ## multisig-admin
 
@@ -678,6 +696,8 @@ Topic names used with different payloads:
 | `fee_rate_updated` | `fee_rate_updated` | - | old_bps: u32, new_bps: u32 |
 | `referral_fee_paid` | `referral_fee_paid` | - | invoice_id: soroban_sdk::Symbol, referee: Address, referrer: Address, amount: i128 |
 | `referral_registered` | `referral_registered` | - | referee: Address, referrer: Address |
+| `referral_reward_paid` | `claim_reward` | referrer | wallet: Address, invoice_id: BytesN<32>, reward |
+| `referral_reward_rejected` | `claim_reward` | wallet: Address | invoice_id: BytesN<32>, reason |
 | `rewards_claimed` | `rewards_claimed` | - | referrer: Address, amount: i128 |
 
 ## referral-tier-upgrade
@@ -791,9 +811,11 @@ Topic names used with different payloads:
 | `AllocationCooldownStarted` | `allocation_cooldown_started` | - | current_ledger: u32, cooldown_ledgers: u32, available_at_ledger: u32 |
 | `FeeReceived` | `fee_received` | source.clone(): Address | amount: i128 |
 | `FundsAllocated` | `funds_allocated` | destination.clone(): Address | amount: i128, purpose.clone(): String |
+| `daily_treasury_limit_reached` | `daily_treasury_limit_reached` | - | ledger_day: u64, limit: i128, attempted: i128 |
 | `initialized` | `initialized` | - | admin.clone(): Address |
 | `source_fee_received` | `source_fee_received` | source.clone(): Address | amount: i128, daily_total: i128, cumulative_total: i128 |
 | `source_rejected` | `source_rejected` | source.clone(): Address | amount: i128, reason.clone(): Symbol |
+| `treasury_allocation_receipt` | `treasury_allocation_receipt` | destination.clone(): Address | allocator.clone(): Address, amount: i128, purpose.clone(): String, ledger: u32, timestamp, allocation_index: u32, balance_revision: u64, debits.clone(): Vec<crate::types::SourceDebit> |
 
 ## twap-oracle
 

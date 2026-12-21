@@ -3261,6 +3261,40 @@
           "type": "Symbol"
         },
         {
+          "expr": "installment_index",
+          "type": "u32"
+        },
+        {
+          "expr": "from_interval",
+          "type": "u32"
+        },
+        {
+          "expr": "to_interval",
+          "type": null
+        },
+        {
+          "expr": "amount",
+          "type": "i128"
+        },
+        {
+          "expr": "ledger",
+          "type": "u32"
+        }
+      ],
+      "file": "contracts/invoice-escrow/src/events.rs",
+      "function": "penalty_accrued",
+      "kind": "publish",
+      "topic": "penalty_accrued",
+      "topics": []
+    },
+    {
+      "contract": "invoice-escrow",
+      "data": [
+        {
+          "expr": "inv_id",
+          "type": "Symbol"
+        },
+        {
           "expr": "penalty_amount",
           "type": "i128"
         },
@@ -3918,6 +3952,75 @@
       "topics": [
         {
           "expr": "invoice_id.clone()",
+          "type": "BytesN<32>"
+        }
+      ]
+    },
+    {
+      "contract": "invoice-nav-oracle",
+      "data": [
+        {
+          "expr": "computed.nav_per_fraction",
+          "type": null
+        },
+        {
+          "expr": "now",
+          "type": null
+        }
+      ],
+      "file": "contracts/invoice-nav-oracle/src/lib.rs",
+      "function": "update_nav",
+      "kind": "publish",
+      "topic": "NAVUpdated",
+      "topics": [
+        {
+          "expr": "invoice_id",
+          "type": "BytesN<32>"
+        }
+      ]
+    },
+    {
+      "contract": "invoice-nav-oracle",
+      "data": [
+        {
+          "expr": "verification.reason.clone()",
+          "type": null
+        },
+        {
+          "expr": "verification.reported_nav_per_share",
+          "type": null
+        },
+        {
+          "expr": "verification.expected_nav_per_share",
+          "type": null
+        }
+      ],
+      "file": "contracts/invoice-nav-oracle/src/lib.rs",
+      "function": "verify_nav_snapshot",
+      "kind": "publish",
+      "topic": "nav_snapshot_rejected",
+      "topics": [
+        {
+          "expr": "invoice_id",
+          "type": "BytesN<32>"
+        }
+      ]
+    },
+    {
+      "contract": "invoice-nav-oracle",
+      "data": [
+        {
+          "expr": "verification.clone()",
+          "type": null
+        }
+      ],
+      "file": "contracts/invoice-nav-oracle/src/lib.rs",
+      "function": "verify_nav_snapshot",
+      "kind": "publish",
+      "topic": "nav_snapshot_verified",
+      "topics": [
+        {
+          "expr": "invoice_id",
           "type": "BytesN<32>"
         }
       ]
@@ -4937,6 +5040,48 @@
       ]
     },
     {
+      "contract": "kyc-attestation",
+      "data": [
+        {
+          "expr": "env.ledger().sequence()",
+          "type": null
+        }
+      ],
+      "file": "contracts/kyc-attestation/src/lib.rs",
+      "function": "revoke",
+      "kind": "publish",
+      "topic": "AttestationRevoked",
+      "topics": [
+        {
+          "expr": "wallet",
+          "type": "Address"
+        }
+      ]
+    },
+    {
+      "contract": "kyc-attestation",
+      "data": [
+        {
+          "expr": "credential_hash",
+          "type": "BytesN<32>"
+        },
+        {
+          "expr": "expiry_ledger",
+          "type": "u32"
+        }
+      ],
+      "file": "contracts/kyc-attestation/src/lib.rs",
+      "function": "attest",
+      "kind": "publish",
+      "topic": "WalletAttested",
+      "topics": [
+        {
+          "expr": "wallet",
+          "type": "Address"
+        }
+      ]
+    },
+    {
       "contract": "kyc-tiers",
       "data": [
         {
@@ -5024,6 +5169,52 @@
       "function": "loyalty_tier_upgraded",
       "kind": "publish",
       "topic": "LoyaltyTierUpgraded",
+      "topics": [
+        {
+          "expr": "wallet.clone()",
+          "type": "Address"
+        }
+      ]
+    },
+    {
+      "contract": "loyalty-tier",
+      "data": [
+        {
+          "expr": "ledger",
+          "type": "u32"
+        }
+      ],
+      "file": "contracts/loyalty-tier/src/events.rs",
+      "function": "loyalty_activity_recorded",
+      "kind": "publish",
+      "topic": "loyalty_activity_recorded",
+      "topics": [
+        {
+          "expr": "wallet.clone()",
+          "type": "Address"
+        }
+      ]
+    },
+    {
+      "contract": "loyalty-tier",
+      "data": [
+        {
+          "expr": "from as u32",
+          "type": null
+        },
+        {
+          "expr": "to as u32",
+          "type": null
+        },
+        {
+          "expr": "ledger",
+          "type": "u32"
+        }
+      ],
+      "file": "contracts/loyalty-tier/src/events.rs",
+      "function": "loyalty_tier_decayed",
+      "kind": "publish",
+      "topic": "loyalty_tier_decayed",
       "topics": [
         {
           "expr": "wallet.clone()",
@@ -6294,6 +6485,56 @@
       "contract": "referral",
       "data": [
         {
+          "expr": "wallet",
+          "type": "Address"
+        },
+        {
+          "expr": "invoice_id",
+          "type": "BytesN<32>"
+        },
+        {
+          "expr": "reward",
+          "type": null
+        }
+      ],
+      "file": "contracts/referral/src/lib.rs",
+      "function": "claim_reward",
+      "kind": "publish",
+      "topic": "referral_reward_paid",
+      "topics": [
+        {
+          "expr": "referrer",
+          "type": null
+        }
+      ]
+    },
+    {
+      "contract": "referral",
+      "data": [
+        {
+          "expr": "invoice_id",
+          "type": "BytesN<32>"
+        },
+        {
+          "expr": "reason",
+          "type": null
+        }
+      ],
+      "file": "contracts/referral/src/lib.rs",
+      "function": "claim_reward",
+      "kind": "publish",
+      "topic": "referral_reward_rejected",
+      "topics": [
+        {
+          "expr": "wallet",
+          "type": "Address"
+        }
+      ]
+    },
+    {
+      "contract": "referral",
+      "data": [
+        {
           "expr": "referrer",
           "type": "Address"
         },
@@ -7329,6 +7570,28 @@
       "contract": "treasury-management",
       "data": [
         {
+          "expr": "ledger_day",
+          "type": "u64"
+        },
+        {
+          "expr": "limit",
+          "type": "i128"
+        },
+        {
+          "expr": "attempted",
+          "type": "i128"
+        }
+      ],
+      "file": "contracts/treasury-management/src/events.rs",
+      "function": "daily_treasury_limit_reached",
+      "kind": "publish",
+      "topic": "daily_treasury_limit_reached",
+      "topics": []
+    },
+    {
+      "contract": "treasury-management",
+      "data": [
+        {
           "expr": "admin.clone()",
           "type": "Address"
         }
@@ -7385,6 +7648,53 @@
       "topics": [
         {
           "expr": "source.clone()",
+          "type": "Address"
+        }
+      ]
+    },
+    {
+      "contract": "treasury-management",
+      "data": [
+        {
+          "expr": "allocator.clone()",
+          "type": "Address"
+        },
+        {
+          "expr": "amount",
+          "type": "i128"
+        },
+        {
+          "expr": "purpose.clone()",
+          "type": "String"
+        },
+        {
+          "expr": "ledger",
+          "type": "u32"
+        },
+        {
+          "expr": "timestamp",
+          "type": null
+        },
+        {
+          "expr": "allocation_index",
+          "type": "u32"
+        },
+        {
+          "expr": "balance_revision",
+          "type": "u64"
+        },
+        {
+          "expr": "debits.clone()",
+          "type": "Vec<crate::types::SourceDebit>"
+        }
+      ],
+      "file": "contracts/treasury-management/src/events.rs",
+      "function": "treasury_allocation_receipt",
+      "kind": "publish",
+      "topic": "treasury_allocation_receipt",
+      "topics": [
+        {
+          "expr": "destination.clone()",
           "type": "Address"
         }
       ]
