@@ -1,6 +1,8 @@
 [workspace]
 resolver = "2"
 members = [
+    "contracts/price-cap",
+    "contracts/fee-treasury",
     "contracts/accreditation-registry",
     "contracts/alert-subscription",
     "contracts/auto-invest",
@@ -82,7 +84,6 @@ exclude = [
     "contracts/default-resolution",
     "contracts/escape-hatch",
     "contracts/fee-config",
-    "contracts/fee-treasury",
     "contracts/fraud-registry",
     "contracts/invoice-auto-rollover",
     "contracts/invoice-extension",
@@ -96,6 +97,7 @@ exclude = [
     "contracts/pool-rebalance",
     "contracts/portfolio-snapshot",
     "contracts/price-cap",
+    "contracts/referral",
     "contracts/referral-tier-upgrade",
     "contracts/reputation",
     "contracts/secondary-fee",
